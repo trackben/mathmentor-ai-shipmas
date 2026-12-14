@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mathmentor-ai"
-version = "0.1.0"
+version = "0.2.0rc1"
 description = "Deterministic, pedagogical mathematics verification for university students"
 requires-python = ">=3.11"
 dependencies = [
@@ -27,3 +27,4 @@ addopts = "-q"
 
 [tool.ruff]
 line-length = 100
+

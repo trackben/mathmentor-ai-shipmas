@@ -1,38 +1,54 @@
 # MathMentor AI
 
-**Learn. Verify. Understand.**
+Public application: https://mathmentor.dz-hotels.com/ (`0.2.0-rc1`, deployed from private release `c4883fe1f9473d386c99bb4bf469117685af5f92`). Note: the live Fetch.ai uAgent runtime (`@mathmentor-ai`) still runs on the previous release (`5746582075ae3e353e0786a0c66bef2dd6bda31a`).
 
-MathMentor helps university students understand mathematical mistakes through deterministic symbolic checks and progressive hints. The core works without an LLM or paid API.
+## Merry Shipmas 2026 contributions
 
-The browser supports calculus practice in English, French and Arabic. The API additionally supports bounded matrix and Fourier operations, limits, continuity, Taylor polynomials and stationary points. ODE candidate verification is experimental; there is no general ODE solver. See [MATH-CAPABILITIES.md](MATH-CAPABILITIES.md) for detailed limitations.
+During Merry Shipmas 2026, the application was expanded from a 2-mode calculus prototype into a full university mathematics workspace (`0.2.0-rc1`):
 
-The optional Fetch.ai uAgents adapter implements Chat Protocol, sends an acknowledgement before computation and uses bounded workers. Natural-language prompts are rule-based, not unrestricted conversation. The intended [ASI:One agent](https://asi1.ai/ai/mathmentor-ai) and [public application](https://mathmentor.dz-hotels.com/) have not been independently verified from an outside network during this export. Telemetry is disabled by default.
+- **UI/UX & KaTeX (AGY.01):** inline KaTeX rendering in explanations/hints, quick-insert math palette, and Arabic RTL isolation.
+- **Calculus & Analysis (AGY.02):** all 7 submodules exposed (derivatives order 1–8, antiderivatives, definite integrals, limits, continuity & extensions, Taylor polynomials 0–12, stationary points) with 3-level progressive hints and on-demand solution reveal.
+- **Linear Algebra (AGY.03):** interactive `MatrixEditor` (1–8, rationals, keyboard navigation, paste), 12 matrix operations, REF/RREF steps, system classification & equivalent parametrization verification, and `<= 4×4` eigenvalues/diagonalizability.
+- **Fourier & ODEs (AGY.04):** `abs(x)` parser support, 6 Fourier reference demos with `a0` vs `a0/2` and convergence/Gibbs rigor notes, and 6 ODE substitution verification demos with initial conditions.
+- **Visualizations (AGY.05):** `MathPlot` V2 SVG plotter (graduated axes, zoom/pan/reset, hover coordinates, interactive legend, asymptote splitting, Riemann rectangles, 2D linear transform geometry) and Mathematical Laboratory.
+- **Practice & Exam Center (AGY.06 & AGY.06.1):** **32 parametric exercise families (306 generatable variants)** reported by `GET /api/practice/catalog`, Practice Center, and hardened anonymous in-memory Exam Center (`/20`) with monotonic timing, isolated per-question grading, and provisional resume.
+- **AI tools disclosure:** OpenAI Codex and Google Antigravity were used for engineering, testing, and documentation under builder supervision.
+
+MathMentor AI (`0.2.0-rc1`) helps university students check mathematical work with a deterministic SymPy engine, progressive hints, interactive visualizations, and formative Practice & Exam workspaces. The browser workspace supports Mathematical Analysis (7 submodules), Linear Algebra (`MatrixEditor`, systems, eigenvalues <= 4×4), Fourier Analysis, ODE substitution verification, SVG Mathematical Laboratory, Practice Center (32 families), and Exam Center (/20) in EN/FR/Arabic RTL. The engine runs without an LLM or paid provider.
 
 ## Run locally
 
-Install Python 3.11+, uv, Node.js and npm. In this directory run:
+Requirements: Python 3.11+, Node.js 20+.
 
-```sh
+```powershell
 uv sync --locked --extra dev --extra agent
-uv run uvicorn mathmentor.api.main:app --host 127.0.0.1 --port 8000
+uv run uvicorn mathmentor.api.main:app --app-dir backend --reload --port 8000
 ```
 
-In another terminal run `cd frontend`, `npm ci`, and `npm run dev`. Open the local Vite URL. API documentation is at `http://127.0.0.1:8000/docs`. The optional agent needs separate private configuration; do not reuse a registered production identity.
+In a second terminal:
 
-For a deployment, build the frontend with `npm run build`, serve its `dist` directory through a TLS-enabled web server, and route `/api/` to a separately managed API process. Add request-size and rate limits, resource isolation and monitoring appropriate to the host. Configure origins and credentials for your own environment; do not expose a development server directly.
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
 
-## Demonstration
+Open http://127.0.0.1:5173. The sample starts with the requested exercise, `x*exp(x^2)` and the incorrect proposal `exp(x^2)`. The initial result must identify that the derivative is `2*x*exp(x**2)`, show a progressive hint, and not reveal the antiderivative. Change the proposal to `1/2*exp(x^2)` and submit again to see symbolic verification succeed.
 
-For antiderivative verification enter `x*exp(x^2)` and propose `exp(x^2)`. The result should be incorrect with evidence and a hint while the answer remains hidden. Replace the proposal with `exp(x^2)/2` for a correct verdict. The API accepts JSON fields `integrand` and `proposed` at `POST /api/calculus/verify-antiderivative`.
+The API runs at http://127.0.0.1:8000/docs. Use `MATHMENTOR_API_TARGET=http://127.0.0.1:<port>` to point the Vite proxy at an isolated local API port during development. Set `PYTHONPATH=backend` when running tests directly with pytest.
 
-## Validation
+## Supported expression grammar
 
-Run `uv run --locked --extra dev --extra agent pytest` and `uv run --locked --extra dev --extra agent ruff check .`. In `frontend`, run `npm test` and `npm run build`.
+One real variable `x`, integer/decimal constants, `pi`, `e`, `+ - * / ^`, and one-argument `exp`, `sin`, `cos`, `tan`, `log`, `sqrt`, `abs`. The ODE verifier has a separate bounded grammar for `x` and `y`. Python evaluation, attributes, unknown names, keywords, and variable exponents are rejected. Inputs, syntax trees, matrices, Fourier terms, Taylor degree, derivative order, and worker resources are bounded. Each API symbolic calculation runs in a worker process with OS memory/CPU limits and hard termination on timeout.
 
-## Scientific limits and roadmap
+The Fetch.ai agent uses the same allow-listed grammar. Examples include `verify | x*exp(x^2) | 1/2*exp(x^2)` and `derivative | sin(x^2) | 2*x*cos(x^2)`. Supported rule-based prompt forms are available in English, French, and Modern Standard Arabic. Unsupported phrasing is rejected; no paid translation model is used. Incorrect derivative checks withhold the expected derivative.
 
-Symbolic equivalence can be inconclusive. Domain reporting is partial, computation is bounded, Fourier coefficient agreement does not guarantee pointwise convergence, and experimental ODE checks do not establish all domain conditions. Future work includes better domain reasoning, more exercises and dedicated matrix and Fourier browser tools.
+## Modules
 
-## Prior work and tools
+- `backend/mathmentor/math_engine`: allow-listed calculus, matrix, Fourier, and bounded ODE verification modules.
+- `backend/mathmentor/pedagogy`: conservative error classification, 3-level progressive hints across disciplines, 32-family multidisciplinary bank (`multidisciplinary_bank.py`), and hardened anonymous in-memory exam sessions (`exam_sessions.py`).
+- `backend/mathmentor/agent_adapter`: optional Fetch.ai Chat Protocol adapter and opt-in hashed telemetry.
+- `frontend`: React, TypeScript, local KaTeX rendering, 7 Calculus submodules, `MatrixEditor`, Fourier & ODE workspaces, SVG `MathPlot` V2 Laboratory, Practice Center, Exam Center (/20), and opt-in on-device history in EN/FR/Arabic RTL.
+- `tests`: deterministic mathematical references, API routes, parser safety, ODE/Fourier/matrix limits, worker timeouts, multilingual agent prompts, acknowledgement, and telemetry-default tests.
 
-This export derives from an existing MathMentor codebase. Repository history records deterministic tutoring, derivative verification, expanded mathematics and API protection on 12 December 2026. Export preparation used OpenAI Codex on 13 December 2026. The builder must confirm any additional AI tools and event-specific contributions. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). No project licence has been selected.
+See [MATH-CAPABILITIES.md](MATH-CAPABILITIES.md), [CHANGELOG.md](CHANGELOG.md), [ARCHITECTURE.md](ARCHITECTURE.md), [COMPETITION.md](COMPETITION.md), [SECURITY.md](SECURITY.md), and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

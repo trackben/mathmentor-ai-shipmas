@@ -10,21 +10,21 @@ This page separates working operations from experimental verification and planne
 - Real-domain reporting is deliberately partial. Source-level denominator exclusions are retained; logarithm, square-root, tangent and other domain conditions are not a complete general domain solver.
 
 ### Linear algebra
-- Bounded matrix addition/multiplication, transpose, determinant, rank, inverse, eigenpairs, linear systems, and answer checks.
-- Maximum 8×8; input values are finite and bounded. See `GET /api/capabilities` for current machine-readable limits.
+- Bounded matrix addition, subtraction, multiplication, scalar multiplication, transpose, determinant, rank, inverse, REF, Gauss-Jordan RREF with elementary steps, eigenpairs & diagonalizability (`<= 4×4`, explicit real/complex field), linear systems (`unique_solution`, `inconsistent`, `infinite_solutions` with equivalent parametrization check), and exact rational answer checks.
+- Maximum 8×8 (4×4 for eigenvalues); input values are finite and bounded. See `GET /api/capabilities` for current machine-readable limits.
 
 ### Fourier analysis
 - Coefficients, coefficient verification, parity classification when decidable, canonical partial sums, and bounded numeric previews.
 - Convention: `f(x) ~ a0/2 + sum(an*cos(n*x) + bn*sin(n*x))` on `[-pi, pi]`, with 1–20 harmonics. Coefficient equality alone does not assert convergence at discontinuities.
 
-### Exercises and tutoring
-- 120 distinct parameterized derivative/antiderivative items (40 per difficulty level); default generation returns 60 validated, seeded items with answers hidden.
-- Three staged, conservative hints are implemented for supported calculus patterns. This is a starter bank, not coverage of all requested university subjects.
+### Exercises, Practice Center & Exam Center
+- 32 parametric exercise families (306 generatable variants) across Calculus, Linear Algebra, Fourier, and ODEs, plus the 120-item starter bank (`/api/exercises/generate`).
+- Three staged, conservative hints are implemented across Calculus, Linear Algebra, Fourier, and ODE verification; solutions stay hidden until explicitly requested.
+- Formative Exam Center (`/api/exam/start`, `/api/exam/submit`, `/api/exam/{id}/status`) with anonymous temporary in-memory sessions (max 64 active, 2h monotonic TTL, server-side timer, isolated grading, provisional resume on technical errors, /20 scoring). This is a self-assessment tool, not an anti-cheat proctored exam.
 
 ### Agent prompts and browser workspace
 - Deterministic, rule-based supported agent prompts in English, French, and Modern Standard Arabic. Unsupported forms are rejected; this is not open-ended multilingual conversation.
-- The browser workspace provides calculus verification/practice, EN/FR/Arabic presentation, RTL layout and opt-in on-device exercise history.
-- The browser workspace does not yet expose the matrix, Fourier or ODE API operations as dedicated interactive tools.
+- The browser workspace exposes all 7 Calculus submodules, interactive `MatrixEditor` Linear Algebra, Fourier (`[-pi, pi]` + Gibbs SVG plot), experimental ODE substitution verification, SVG Mathematical Laboratory (`MathPlot` V2), Practice Center, and Exam Center in EN/FR/Arabic RTL.
 
 ## Experimental verification only
 

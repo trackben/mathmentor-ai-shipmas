@@ -19,6 +19,7 @@ _FUNCTIONS = {
     "tan": sp.tan,
     "log": sp.log,
     "sqrt": sp.sqrt,
+    "abs": sp.Abs,
 }
 _CONSTANTS = {"pi": sp.pi, "e": sp.E}
 MAX_SOURCE_LENGTH = 240
